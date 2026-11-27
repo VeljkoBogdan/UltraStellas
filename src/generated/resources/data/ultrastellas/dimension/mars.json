@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:mars",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:mars_rust_plains"
+    },
+    "settings": "ultrastellas:mars"
+  }
+}
