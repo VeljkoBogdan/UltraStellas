@@ -18,8 +18,10 @@ public record Planet(
         Physics physics,
         DimensionSettings dimension,
         TerrainSettings terrain,
+        SkySettings sky,
         List<PlanetBiome> biomes) {
 
+    public static final float DEFAULT_CLOUD_HEIGHT = 192.0f;
     public static final int MIN_Y = -64;
     public static final int MAX_Y = 384;
 
@@ -61,6 +63,14 @@ public record Planet(
             boolean oreVeins,
             List<Stratum> strata
     ) {}
+
+    public record Sun(ResourceLocation texture, float size, float phaseDeg, float tiltDeg, int argb) {}
+
+    public record SkySettings(boolean vanillaSky, float cloudHeight, List<Sun> suns) {
+        public boolean isCustom() {
+            return !vanillaSky || cloudHeight != DEFAULT_CLOUD_HEIGHT || !suns.isEmpty();
+        }
+    }
 
     public ResourceKey<DimensionType> dimensionTypeKey() {
         return ResourceKey.create(Registries.DIMENSION_TYPE, id);

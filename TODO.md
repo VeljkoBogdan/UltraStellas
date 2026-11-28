@@ -6,8 +6,8 @@ High:
 
 Low:
 
-- [ ] Add custom or no sun setting
-- [ ] Add ability to remove clouds for planets
+- [x] Add custom or no sun setting
+- [x] Add ability to remove clouds for planets
 - [ ] Add default ores and config that turns default ore generation on or off
 - [ ] Add custom particle support
 

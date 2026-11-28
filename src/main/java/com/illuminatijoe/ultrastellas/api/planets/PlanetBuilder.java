@@ -47,6 +47,11 @@ public final class PlanetBuilder {
     private boolean oreVeins = false;
     private List<Planet.Stratum> strata = new ArrayList<>();
 
+    // sky
+    private boolean vanillaSky = true;
+    private float cloudHeight = Planet.DEFAULT_CLOUD_HEIGHT;
+    private final List<Planet.Sun> suns = new ArrayList<>();
+
     private final List<PlanetBiome.Builder> biomes = new ArrayList<>();
     private final List<String> biomeNames = new ArrayList<>();
 
@@ -112,6 +117,26 @@ public final class PlanetBuilder {
         return this;
     }
 
+    public PlanetBuilder noClouds() {
+        this.cloudHeight = Float.NaN;
+        return this;
+    }
+
+    public PlanetBuilder cloudHeight(float y) {
+        this.cloudHeight = y;
+        return this;
+    }
+
+    public PlanetBuilder noVanillaSky() {
+        this.vanillaSky = false;
+        return this;
+    }
+
+    public PlanetBuilder sun(ResourceLocation texture, float size, float phaseDeg, float tiltDeg, int argb) {
+        suns.add(new Planet.Sun(texture, size, phaseDeg, tiltDeg, argb));
+        return this;
+    }
+
     public Planet build() {
         if (biomes.isEmpty()) {
             throw new IllegalStateException("Planet " + id + " needs at least one biome");
@@ -119,6 +144,9 @@ public final class PlanetBuilder {
         if (new HashSet<>(biomeNames).size() != biomeNames.size()) {
             throw new IllegalStateException("Planet " + id + " has duplicate biome names: " + biomeNames);
         }
+
+        Planet.SkySettings skySettings = new Planet.SkySettings(vanillaSky, cloudHeight, List.copyOf(suns));
+        ResourceLocation fx = skySettings.isCustom() ? id : effects;
 
         PlanetBiome.Colors defaults = new PlanetBiome.Colors(sky, fog, water, waterFog, grass, foliage);
         List<PlanetBiome> built = new ArrayList<>();
@@ -140,8 +168,9 @@ public final class PlanetBuilder {
                 id,
                 new Planet.Physics(gravity, temperatureC, breathable),
                 new Planet.DimensionSettings(fixedTime, hasSkyLight, false, false, natural, coordinateScale,
-                        bedWorks, respawnAnchorWorks, ambientLight, piglinSafe, hasRaids, effects),
+                        bedWorks, respawnAnchorWorks, ambientLight, piglinSafe, hasRaids, fx),
                 new Planet.TerrainSettings(preset, defaultBlock, defaultFluid, seaLevel, aquifers, oreVeins, strata),
+                new Planet.SkySettings(vanillaSky, cloudHeight, suns),
                 built);
     }
 
