@@ -52,8 +52,18 @@ public final class PlanetBuilder {
     private float cloudHeight = Planet.DEFAULT_CLOUD_HEIGHT;
     private final List<Planet.Sun> suns = new ArrayList<>();
 
+    // biomes
     private final List<PlanetBiome.Builder> biomes = new ArrayList<>();
     private final List<String> biomeNames = new ArrayList<>();
+
+    // orbit
+    private ResourceLocation system;
+    private ResourceLocation parent;
+    private float orbitDistance = 1f;
+    private float orbitPeriod = 60f;
+    private float orbitStart = 0f;
+    private int mapColor = 0xFFAAAAAA;
+    private float mapRadius = 3f;
 
     private PlanetBuilder(ResourceLocation id) {
         this.id = id;
@@ -89,6 +99,8 @@ public final class PlanetBuilder {
     public PlanetBuilder foliage(int rgb) { this.foliage = OptionalInt.of(rgb); return this; }
     public PlanetBuilder terrain(Planet.TerrainPreset preset) { this.preset = preset; return this; }
     public PlanetBuilder defaultBlock(BlockState state) { this.defaultBlock = state; return this; }
+    public PlanetBuilder system(ResourceLocation id) { this.system = id; return this; }
+    public PlanetBuilder moonOf(ResourceLocation id) { this.parent = id; return this; }
     public PlanetBuilder defaultFluid(BlockState state, int seaLevel) {
         this.defaultFluid = state;
         this.seaLevel = seaLevel;
@@ -137,6 +149,19 @@ public final class PlanetBuilder {
         return this;
     }
 
+    public PlanetBuilder orbit(float distance, float periodSeconds, float startDeg) {
+        this.orbitDistance = distance;
+        this.orbitPeriod = periodSeconds;
+        this.orbitStart = startDeg;
+        return this;
+    }
+
+    public PlanetBuilder mapStyle(int rgb, float radius) {
+        this.mapColor = 0xFF000000 | rgb;
+        this.mapRadius = radius;
+        return this;
+    }
+
     public Planet build() {
         if (biomes.isEmpty()) {
             throw new IllegalStateException("Planet " + id + " needs at least one biome");
@@ -144,6 +169,9 @@ public final class PlanetBuilder {
         if (new HashSet<>(biomeNames).size() != biomeNames.size()) {
             throw new IllegalStateException("Planet " + id + " has duplicate biome names: " + biomeNames);
         }
+
+        Planet.Orbit orbit = new Planet.Orbit(system, parent, orbitDistance, orbitPeriod, orbitStart, mapColor, mapRadius);
+        if (orbit.system() == null) throw new IllegalStateException("System: '" + system + "' does not exist!");
 
         Planet.SkySettings skySettings = new Planet.SkySettings(vanillaSky, cloudHeight, List.copyOf(suns));
         ResourceLocation fx = skySettings.isCustom() ? id : effects;
@@ -171,7 +199,8 @@ public final class PlanetBuilder {
                         bedWorks, respawnAnchorWorks, ambientLight, piglinSafe, hasRaids, fx),
                 new Planet.TerrainSettings(preset, defaultBlock, defaultFluid, seaLevel, aquifers, oreVeins, strata),
                 new Planet.SkySettings(vanillaSky, cloudHeight, suns),
-                built);
+                built,
+                new Planet.Orbit(system, parent, orbitDistance, orbitPeriod, orbitStart, mapColor, mapRadius));
     }
 
     public Planet register() {

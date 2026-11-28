@@ -10,6 +10,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 
+import javax.annotation.Nullable;
 import java.util.List;
 import java.util.OptionalLong;
 
@@ -19,7 +20,9 @@ public record Planet(
         DimensionSettings dimension,
         TerrainSettings terrain,
         SkySettings sky,
-        List<PlanetBiome> biomes) {
+        List<PlanetBiome> biomes,
+        Orbit orbit
+) {
 
     public static final float DEFAULT_CLOUD_HEIGHT = 192.0f;
     public static final int MIN_Y = -64;
@@ -71,6 +74,9 @@ public record Planet(
             return !vanillaSky || cloudHeight != DEFAULT_CLOUD_HEIGHT || !suns.isEmpty();
         }
     }
+
+    public record Orbit(ResourceLocation system, @Nullable ResourceLocation parent, float distance, float periodSeconds,
+                        float startDeg, int argb, float radius) {}
 
     public ResourceKey<DimensionType> dimensionTypeKey() {
         return ResourceKey.create(Registries.DIMENSION_TYPE, id);

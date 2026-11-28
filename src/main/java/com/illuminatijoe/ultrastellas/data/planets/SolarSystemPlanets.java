@@ -1,6 +1,7 @@
 package com.illuminatijoe.ultrastellas.data.planets;
 
 import com.illuminatijoe.ultrastellas.UltraStellas;
+import com.illuminatijoe.ultrastellas.api.StarSystem;
 import com.illuminatijoe.ultrastellas.api.planets.Planet;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBiome;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBuilder;
@@ -8,6 +9,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
 public final class SolarSystemPlanets {
+    public static final ResourceLocation solarSystem = StarSystem.register(UltraStellas.MOD_ID, "solar_system",
+            0xFFFFD27F, 8f).id();
+
     public static Planet MERCURY;
     public static Planet VENUS;
     public static Planet MARS;
@@ -20,6 +24,7 @@ public final class SolarSystemPlanets {
 
     public static void init() {
         MERCURY = PlanetBuilder.create(UltraStellas.MOD_ID, "mercury")
+                .system(solarSystem).orbit(1f, 90f, 40f).mapStyle(0xC1440E, 3.5f)
                 .gravity(1.3f).temperature(80).breathable(false)
                 .sky(0x635748).fog(0x544f49)
                 .noOceans()
@@ -36,6 +41,7 @@ public final class SolarSystemPlanets {
                 .register();
 
         VENUS = PlanetBuilder.create(UltraStellas.MOD_ID, "venus")
+                .system(solarSystem).orbit(1.5f, 90f, 25f).mapStyle(0xAA2233, 2.5f)
                 .gravity(1.1f).temperature(50).breathable(false)
                 .sky(0x8f8871).fog(0x635d49)
                 .noOceans()
@@ -52,6 +58,7 @@ public final class SolarSystemPlanets {
                 .register();
 
         MARS = PlanetBuilder.create(UltraStellas.MOD_ID, "mars")
+                .system(solarSystem).orbit(2f, 90f, 120f).mapStyle(0xC1440E, 3.1f)
                 .gravity(0.38f).temperature(-60).breathable(false)
                 .sky(0xc9a27a).fog(0xb07a5a)
                 .noOceans()
@@ -68,6 +75,7 @@ public final class SolarSystemPlanets {
                 .register();
 
         JUPITER = PlanetBuilder.create(UltraStellas.MOD_ID, "jupiter")
+                .system(solarSystem).orbit(3.5f, 200f, 90f).mapStyle(0xC1440E, 5f)
                 .gravity(1.5f).temperature(60).breathable(false)
                 .sky(0x9c8041).fog(0x96762c)
                 .noOceans()
@@ -84,6 +92,7 @@ public final class SolarSystemPlanets {
                 .register();
 
         SATURN = PlanetBuilder.create(UltraStellas.MOD_ID, "saturn")
+                .system(solarSystem).orbit(5f, 250f, 280f).mapStyle(0xC1440E, 5.2f)
                 .gravity(1.5f).temperature(60).breathable(false)
                 .sky(0x9ba838).fog(0x6d7a49)
                 .noOceans()
@@ -100,6 +109,7 @@ public final class SolarSystemPlanets {
                 .register();
 
         URANUS = PlanetBuilder.create(UltraStellas.MOD_ID, "uranus")
+                .system(solarSystem).orbit(9f, 340f, 330f).mapStyle(0xC1440E, 1.8f)
                 .gravity(1.5f).temperature(60).breathable(false)
                 .sky(0xc5e0e0).fog(0xc5e0e0)
                 .noOceans()
@@ -116,6 +126,7 @@ public final class SolarSystemPlanets {
                 .register();
 
         NEPTUNE = PlanetBuilder.create(UltraStellas.MOD_ID, "neptune")
+                .system(solarSystem).orbit(13f, 400f, 50f).mapStyle(0xC1440E, 1.9f)
                 .gravity(0.9f).temperature(-30).breathable(false)
                 .sky(0x0a1030).fog(0x1a2a55)
                 .terrain(Planet.TerrainPreset.AMPLIFIED)
