@@ -50,13 +50,16 @@ public record Planet(
         AMPLIFIED
     }
 
+    public record Stratum(int belowY, BlockState block) {}
+
     public record TerrainSettings(
             TerrainPreset preset,
             BlockState defaultBlock,
             BlockState defaultFluid,
             int seaLevel,
             boolean aquifers,
-            boolean oreVeins
+            boolean oreVeins,
+            List<Stratum> strata
     ) {}
 
     public ResourceKey<DimensionType> dimensionTypeKey() {

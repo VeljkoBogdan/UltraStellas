@@ -45,6 +45,7 @@ public final class PlanetBuilder {
     private int seaLevel = 63;
     private boolean aquifers = false;
     private boolean oreVeins = false;
+    private List<Planet.Stratum> strata = new ArrayList<>();
 
     private final List<PlanetBiome.Builder> biomes = new ArrayList<>();
     private final List<String> biomeNames = new ArrayList<>();
@@ -106,6 +107,11 @@ public final class PlanetBuilder {
         return this;
     }
 
+    public PlanetBuilder stratum(int belowY, BlockState block) {
+        strata.add(new Planet.Stratum(belowY, block));
+        return this;
+    }
+
     public Planet build() {
         if (biomes.isEmpty()) {
             throw new IllegalStateException("Planet " + id + " needs at least one biome");
@@ -135,7 +141,7 @@ public final class PlanetBuilder {
                 new Planet.Physics(gravity, temperatureC, breathable),
                 new Planet.DimensionSettings(fixedTime, hasSkyLight, false, false, natural, coordinateScale,
                         bedWorks, respawnAnchorWorks, ambientLight, piglinSafe, hasRaids, effects),
-                new Planet.TerrainSettings(preset, defaultBlock, defaultFluid, seaLevel, aquifers, oreVeins),
+                new Planet.TerrainSettings(preset, defaultBlock, defaultFluid, seaLevel, aquifers, oreVeins, strata),
                 built);
     }
 

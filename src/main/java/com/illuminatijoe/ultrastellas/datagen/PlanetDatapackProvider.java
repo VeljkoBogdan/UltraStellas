@@ -22,10 +22,7 @@ import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraftforge.common.data.DatapackBuiltinEntriesProvider;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 
 import static net.minecraft.world.level.biome.Climate.Parameter.span;
@@ -153,6 +150,13 @@ public final class PlanetDatapackProvider {
                             SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.state(biome.surfaceBlock())),
                             SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.state(biome.fillerBlock())))));
         }
+
+        planet.terrain().strata().stream()
+                .sorted(Comparator.comparingInt(Planet.Stratum::belowY))
+                .forEach(stratum -> rules.add(SurfaceRules.ifTrue(
+                        SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(stratum.belowY()), 0)),
+                        SurfaceRules.state(stratum.block())
+                )));
 
         return SurfaceRules.sequence(rules.toArray(SurfaceRules.RuleSource[]::new));
     }
