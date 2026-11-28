@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:saturn",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:saturn_saturn_surface"
+    },
+    "settings": "ultrastellas:saturn"
+  }
+}

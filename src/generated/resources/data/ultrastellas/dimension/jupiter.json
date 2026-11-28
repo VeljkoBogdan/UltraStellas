@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:jupiter",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:jupiter_jupiter_surface"
+    },
+    "settings": "ultrastellas:jupiter"
+  }
+}

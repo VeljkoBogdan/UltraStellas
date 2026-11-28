@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:uranus",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:uranus_uranus_surface"
+    },
+    "settings": "ultrastellas:uranus"
+  }
+}

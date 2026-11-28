@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:mercury",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:mercury_impact_basins"
+    },
+    "settings": "ultrastellas:mercury"
+  }
+}

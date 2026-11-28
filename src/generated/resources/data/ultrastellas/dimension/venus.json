@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:venus",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:venus_venus_surface"
+    },
+    "settings": "ultrastellas:venus"
+  }
+}

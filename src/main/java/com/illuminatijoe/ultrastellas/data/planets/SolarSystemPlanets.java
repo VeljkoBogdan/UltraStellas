@@ -1,23 +1,56 @@
 package com.illuminatijoe.ultrastellas.data.planets;
 
 import com.illuminatijoe.ultrastellas.UltraStellas;
-import com.illuminatijoe.ultrastellas.api.PlanetRegistry;
 import com.illuminatijoe.ultrastellas.api.planets.Planet;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBiome;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBuilder;
-import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.common.MinecraftForge;
 
 public final class SolarSystemPlanets {
+    public static Planet MERCURY;
+    public static Planet VENUS;
     public static Planet MARS;
+    public static Planet JUPITER;
+    public static Planet SATURN;
+    public static Planet URANUS;
     public static Planet NEPTUNE;
 
     private SolarSystemPlanets() {}
 
     public static void init() {
+        MERCURY = PlanetBuilder.create(UltraStellas.MOD_ID, "mercury")
+                .gravity(1.3f).temperature(80).breathable(false)
+                .sky(0x635748).fog(0x544f49)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        80f, 15f, 8f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, Blocks.SANDSTONE.defaultBlockState())
+                .biome("impact_basins", b -> b
+                        .temperature(0.9f)
+                        .surface(Blocks.SAND.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState())
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
+        VENUS = PlanetBuilder.create(UltraStellas.MOD_ID, "venus")
+                .gravity(1.1f).temperature(50).breathable(false)
+                .sky(0x8f8871).fog(0x635d49)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        60f, 15f, 8f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, Blocks.GRANITE.defaultBlockState())
+                .biome("venus_surface", b -> b
+                        .temperature(0.9f)
+                        .surface(Blocks.RED_SAND.defaultBlockState(), Blocks.GRANITE.defaultBlockState())
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
         MARS = PlanetBuilder.create(UltraStellas.MOD_ID, "mars")
                 .gravity(0.38f).temperature(-60).breathable(false)
                 .sky(0xc9a27a).fog(0xb07a5a)
@@ -34,6 +67,54 @@ public final class SolarSystemPlanets {
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
 
+        JUPITER = PlanetBuilder.create(UltraStellas.MOD_ID, "jupiter")
+                .gravity(1.5f).temperature(60).breathable(false)
+                .sky(0x9c8041).fog(0x96762c)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        25f, 0f, 2f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, Blocks.RED_TERRACOTTA.defaultBlockState())
+                .biome("jupiter_surface", b -> b
+                        .temperature(0.8f)
+                        .surface(Blocks.RED_CONCRETE_POWDER.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState())
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
+        SATURN = PlanetBuilder.create(UltraStellas.MOD_ID, "saturn")
+                .gravity(1.5f).temperature(60).breathable(false)
+                .sky(0x9ba838).fog(0x6d7a49)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        20f, 0f, 18f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, Blocks.YELLOW_TERRACOTTA.defaultBlockState())
+                .biome("saturn_surface", b -> b
+                        .temperature(0.8f)
+                        .surface(Blocks.YELLOW_CONCRETE_POWDER.defaultBlockState(), Blocks.YELLOW_TERRACOTTA.defaultBlockState())
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
+        URANUS = PlanetBuilder.create(UltraStellas.MOD_ID, "uranus")
+                .gravity(1.5f).temperature(60).breathable(false)
+                .sky(0xc5e0e0).fog(0xc5e0e0)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        15f, 0f, 12f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, Blocks.PACKED_ICE.defaultBlockState())
+                .biome("uranus_surface", b -> b
+                        .temperature(0.8f)
+                        .surface(Blocks.ICE.defaultBlockState(), Blocks.ICE.defaultBlockState())
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
         NEPTUNE = PlanetBuilder.create(UltraStellas.MOD_ID, "neptune")
                 .gravity(0.9f).temperature(-30).breathable(false)
                 .sky(0x0a1030).fog(0x1a2a55)
@@ -43,7 +124,7 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .stratum(Planet.MAX_Y, Blocks.BLUE_ICE.defaultBlockState())
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
-                        12f, 0f, 5f, 0xFFFFFFFF)
+                        10f, 0f, 26f, 0xFFFFFFFF)
                 .biome("ice_sheet", b -> b
                         .temperature(-0.8f)
                         .surface(Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState())
