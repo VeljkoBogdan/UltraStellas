@@ -1,7 +1,6 @@
 package com.illuminatijoe.ultrastellas;
 
 import com.illuminatijoe.ultrastellas.data.planets.SolarSystemPlanets;
-import com.illuminatijoe.ultrastellas.datagen.PlanetDatapackProvider;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import net.minecraftforge.api.distmarker.Dist;
@@ -14,9 +13,6 @@ import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import org.jline.utils.Log;
-
-import java.util.logging.Logger;
 
 @Mod(UltraStellas.MOD_ID)
 public class UltraStellas {
