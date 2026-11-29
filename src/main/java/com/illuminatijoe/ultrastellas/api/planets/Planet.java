@@ -21,7 +21,8 @@ public record Planet(
         TerrainSettings terrain,
         SkySettings sky,
         List<PlanetBiome> biomes,
-        Orbit orbit
+        Orbit orbit,
+        int tier
 ) {
 
     public static final float DEFAULT_CLOUD_HEIGHT = 192.0f;

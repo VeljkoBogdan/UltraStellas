@@ -1,5 +1,6 @@
 package com.illuminatijoe.ultrastellas;
 
+import com.illuminatijoe.ultrastellas.data.rockets.Rockets;
 import com.illuminatijoe.ultrastellas.data.planets.SolarSystemPlanets;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
@@ -21,6 +22,7 @@ public class UltraStellas {
 
     public UltraStellas(FMLJavaModLoadingContext context) {
         SolarSystemPlanets.init();
+        Rockets.init();
 
         IEventBus modEventBus = context.getModEventBus();
         modEventBus.addListener(this::commonSetup);

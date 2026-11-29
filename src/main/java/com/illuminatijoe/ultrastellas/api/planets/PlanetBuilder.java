@@ -65,6 +65,9 @@ public final class PlanetBuilder {
     private int mapColor = 0xFFAAAAAA;
     private float mapRadius = 3f;
 
+    // tier
+    int tier = 0;
+
     private PlanetBuilder(ResourceLocation id) {
         this.id = id;
     }
@@ -200,7 +203,8 @@ public final class PlanetBuilder {
                 new Planet.TerrainSettings(preset, defaultBlock, defaultFluid, seaLevel, aquifers, oreVeins, strata),
                 new Planet.SkySettings(vanillaSky, cloudHeight, suns),
                 built,
-                new Planet.Orbit(system, parent, orbitDistance, orbitPeriod, orbitStart, mapColor, mapRadius));
+                new Planet.Orbit(system, parent, orbitDistance, orbitPeriod, orbitStart, mapColor, mapRadius),
+                tier);
     }
 
     public Planet register() {
