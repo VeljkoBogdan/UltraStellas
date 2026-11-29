@@ -13,7 +13,7 @@ public final class Rockets {
     public static void init() {
         T3 = RocketBuilder.create(UltraStellas.REGISTRATE.get(), "tier3_rocket")
                 .displayName("Tier 3 Rocket")
-                .tier(3)
+                .tier(1)
                 .width(3.6f)
                 .height(8.0f)
                 .seatHeight(2.5)

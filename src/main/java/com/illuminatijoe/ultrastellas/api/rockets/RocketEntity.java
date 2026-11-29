@@ -1,5 +1,11 @@
 package com.illuminatijoe.ultrastellas.api.rockets;
 
+import com.illuminatijoe.ultrastellas.api.PlanetRegistry;
+import com.illuminatijoe.ultrastellas.api.planets.Planet;
+import com.illuminatijoe.ultrastellas.client.ui.PlanetMapScreen;
+import com.illuminatijoe.ultrastellas.network.ModNetwork;
+import com.illuminatijoe.ultrastellas.network.OpenDestinationPacket;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -8,8 +14,10 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -19,15 +27,19 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
+import java.util.Optional;
+import java.util.UUID;
 
 public class RocketEntity extends Entity {
-    public enum State { IDLE, COUNTDOWN, ASCENDING };
+    public enum State { IDLE, COUNTDOWN, ASCENDING, ORBIT, DESCENDING };
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
@@ -36,6 +48,8 @@ public class RocketEntity extends Entity {
 
     private final RocketType rocketType;
     private Vec3 launchPos = Vec3.ZERO;
+    @Nullable private UUID pilotId;
+    private boolean awaitingDestination;
 
     public RocketEntity(EntityType<? extends RocketEntity> entityType, Level level, RocketType rocketType) {
         super(entityType, level);
@@ -65,6 +79,7 @@ public class RocketEntity extends Entity {
         return entityData.get(DATA_COUNTDOWN);
     }
 
+
     @Override
     protected void readAdditionalSaveData(CompoundTag pCompound) {
 
@@ -88,16 +103,22 @@ public class RocketEntity extends Entity {
             case IDLE -> tickIdle();
             case COUNTDOWN -> tickCountdown();
             case ASCENDING -> tickAscending();
+            case ORBIT -> tickOrbit();
+            case DESCENDING -> tickDescending();
         }
 
-        if (level().isClientSide && getState() != State.IDLE) spawnExhaust();
+        State state = getState();
+        if (level().isClientSide) {
+            if (state == State.ASCENDING) spawnExhaust();
+            if (state == State.DESCENDING || state == State.COUNTDOWN) spawnExhaustSide();
+        }
     }
 
     private void tickIdle() {
         noPhysics = false;
 
         if (!level().isClientSide && getFirstPassenger() instanceof ServerPlayer player && player.zza > 0.5f) {
-            startCountdown();
+            startCountdown(player);
             return;
         }
 
@@ -108,8 +129,9 @@ public class RocketEntity extends Entity {
         }
     }
 
-    private void startCountdown() {
+    private void startCountdown(ServerPlayer pilot) {
         launchPos = position();
+        pilotId = pilot.getUUID();
         entityData.set(DATA_COUNTDOWN, rocketType.countdownTicks());
         setState(State.COUNTDOWN);
     }
@@ -140,14 +162,71 @@ public class RocketEntity extends Entity {
         }
     }
 
-    protected void onReachSpace(@Nullable ServerPlayer player) {
-        if (player != null) {
-            // open menu
+    private void tickOrbit() {
+        noPhysics = true;
+        setDeltaMovement(Vec3.ZERO);
+        if (pilotLeft()) rescuePilot();
+    }
+
+    private void tickDescending() {
+        noPhysics = false;
+        int groundY = level().getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ());
+        double target = Mth.clamp((getY() - groundY) * 0.06, 0.15, Math.min(1.0, rocketType.maxSpeed()));
+        double speed = Math.min(target, -getDeltaMovement().y + rocketType.acceleration());
+        setDeltaMovement(0.0, -speed, 0.0);
+        move(MoverType.SELF, getDeltaMovement());
+
+        if (onGround()) {
+            setDeltaMovement(Vec3.ZERO);
+            setState(State.IDLE);
         }
-        returnToPad(player);
+    }
+
+    protected void onReachSpace(@Nullable ServerPlayer player) {
+        if (player == null) {
+            returnToPad(null);
+            return;
+        }
+        awaitingDestination = true;
+        setState(State.ORBIT);
+        setDeltaMovement(Vec3.ZERO);
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new OpenDestinationPacket(getId(), rocketType.tier()));
+    }
+
+    public void handleChoice(ServerPlayer player, @Nullable ResourceLocation planetId) {
+        if (getState() != State.ORBIT || !awaitingDestination || getFirstPassenger() != player) return;
+        if (planetId == null) {
+            returnToPad(player);
+            return;
+        }
+
+        Optional<Planet> planet = PlanetRegistry.get(planetId);
+        if (planet.isEmpty() || !rocketType.canReach(planet.get().tier())) return;
+
+        travelTo(player, planet.get());
+    }
+
+    protected void travelTo(ServerPlayer player, Planet planet) {
+        awaitingDestination = false;
+        player.displayClientMessage(Component.literal("Press Space to descend"), true);
+    }
+
+    private boolean pilotLeft() {
+        if (level().isClientSide || pilotId == null) return false;
+        return !(getFirstPassenger() instanceof ServerPlayer player && player.getUUID().equals(pilotId));
+    }
+
+    private void rescuePilot() {
+        ServerPlayer pilot = null;
+        if (pilotId != null && level().getServer() != null) {
+            pilot = level().getServer().getPlayerList().getPlayer(pilotId);
+        }
+        returnToPad(pilot);
     }
 
     private void returnToPad(@Nullable ServerPlayer player) {
+        awaitingDestination = false;
         ejectPassengers();
         noPhysics = false;
         setDeltaMovement(Vec3.ZERO);
@@ -160,6 +239,12 @@ public class RocketEntity extends Entity {
         }
     }
 
+    public void handleDescent(ServerPlayer player) {
+        if (getState() != State.ORBIT || awaitingDestination || getFirstPassenger() != player) return;
+        setDeltaMovement(Vec3.ZERO);
+        setState(State.DESCENDING);
+    }
+
     private void spawnExhaust() {
         boolean ascending = getState() == State.ASCENDING;
         int count = ascending ? 6 : 2;
@@ -168,6 +253,18 @@ public class RocketEntity extends Entity {
             double z = getZ() + (random.nextDouble() - 0.5) * 1.2;
             level().addParticle(ParticleTypes.FLAME, x, getY() - 1.3, z, 0.0, ascending ? -0.4 : -0.1, 0.0);
             level().addParticle(ParticleTypes.LARGE_SMOKE, x, getY() - 1.3, z, 0.0, ascending ? -0.2 : -0.05, 0.0);
+        }
+    }
+
+    private void spawnExhaustSide() {
+        for (int i = 0; i < 6; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double distance = 1.6 + random.nextDouble() * 1.6; // outside the hull, up to 3.2 blocks out
+            double dx = Math.cos(angle) * distance;
+            double dz = Math.sin(angle) * distance;
+            level().addParticle(ParticleTypes.CLOUD,
+                    getX() + dx, getY() + 0.2, getZ() + dz,
+                    dx * 0.03, 0.0, dz * 0.03);
         }
     }
 

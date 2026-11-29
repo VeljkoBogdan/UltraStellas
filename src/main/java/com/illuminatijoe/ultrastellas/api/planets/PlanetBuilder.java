@@ -66,7 +66,7 @@ public final class PlanetBuilder {
     private float mapRadius = 3f;
 
     // tier
-    int tier = 0;
+    int tier = 1;
 
     private PlanetBuilder(ResourceLocation id) {
         this.id = id;
@@ -104,6 +104,7 @@ public final class PlanetBuilder {
     public PlanetBuilder defaultBlock(BlockState state) { this.defaultBlock = state; return this; }
     public PlanetBuilder system(ResourceLocation id) { this.system = id; return this; }
     public PlanetBuilder moonOf(ResourceLocation id) { this.parent = id; return this; }
+    public PlanetBuilder tier(int tier) { this.tier = tier; return this; }
     public PlanetBuilder defaultFluid(BlockState state, int seaLevel) {
         this.defaultFluid = state;
         this.seaLevel = seaLevel;

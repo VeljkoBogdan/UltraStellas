@@ -16,6 +16,9 @@ import com.illuminatijoe.ultrastellas.api.StarSystem;
 import com.illuminatijoe.ultrastellas.api.SystemTree;
 import com.illuminatijoe.ultrastellas.api.planets.Planet;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBiome;
+import com.illuminatijoe.ultrastellas.network.ModNetwork;
+import com.illuminatijoe.ultrastellas.network.RocketChoicePacket;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.language.I18n;
 import org.jetbrains.annotations.NotNull;
 
@@ -29,6 +32,10 @@ public class PlanetMapScreen extends CustomModularScreen {
     private static final int PAD = 4;
     private static final int TOP = 18;
 
+    private int rocketId = -1;
+    private int rocketTier;
+    private boolean choiceMade;
+
     public static final class Selection {
         public StarSystem system;
         public Planet body;
@@ -41,6 +48,13 @@ public class PlanetMapScreen extends CustomModularScreen {
 
     public static void open() {
         ClientGUI.open(new PlanetMapScreen());
+    }
+
+    public static void openForRocket(int rocketId, int rocketTier) {
+        PlanetMapScreen screen = new PlanetMapScreen();
+        screen.rocketId = rocketId;
+        screen.rocketTier = rocketTier;
+        ClientGUI.open(screen);
     }
 
     @Override
@@ -78,10 +92,14 @@ public class PlanetMapScreen extends CustomModularScreen {
     }
 
     private ButtonWidget<?> entry(String label, int depth, Runnable onClick) {
+        return entry(() -> label, depth, onClick);
+    }
+
+    private ButtonWidget<?> entry(Supplier<String> label, int depth, Runnable onClick) {
         return new ButtonWidget<>()
                 .widthRel(1F)
                 .coverChildrenHeight(14)
-                .child(Text.str(label).asWidget()
+                .child(Text.dynamic(() -> Text.str(label.get())).asWidget()
                         .color(0xFFFFFFFF)
                         .shadow(true)
                         .left(4 + depth * 8)
@@ -118,7 +136,26 @@ public class PlanetMapScreen extends CustomModularScreen {
         }
         box.child(text(this::biomesLine, 8));
         box.child(text(this::descriptionText, 2));
+
+        if (rocketId >= 0) box.child(entry(this::travelLabel, 1, this::travel));
+
         return box;
+    }
+
+    private void travel() {
+        Planet planet = selection.body;
+        if (planet == null || planet.tier() > rocketTier) return;
+        choiceMade = true;
+        ModNetwork.CHANNEL.sendToServer(new RocketChoicePacket(rocketId, planet.id()));
+        Minecraft.getInstance().setScreen(null);
+    }
+
+    @Override
+    public void onClose() {
+        super.onClose();
+        if (rocketId >= 0 && !choiceMade) {
+            ModNetwork.CHANNEL.sendToServer(new RocketChoicePacket(rocketId, null));
+        }
     }
 
     private IWidget text(Supplier<String> content, int gapAbove) {
@@ -126,6 +163,13 @@ public class PlanetMapScreen extends CustomModularScreen {
                 .left(PAD)
                 .right(PAD + 4)
                 .marginTop(gapAbove);
+    }
+
+    private String travelLabel() {
+        Planet planet = selection.body;
+        if (planet == null) return "Select a planet";
+        if (planet.tier() > rocketTier) return "Needs tier " + planet.tier();
+        return "Travel to " + bodyName(planet);
     }
 
     private String statLine(int row) {

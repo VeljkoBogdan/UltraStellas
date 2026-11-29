@@ -2,6 +2,7 @@ package com.illuminatijoe.ultrastellas;
 
 import com.illuminatijoe.ultrastellas.data.rockets.Rockets;
 import com.illuminatijoe.ultrastellas.data.planets.SolarSystemPlanets;
+import com.illuminatijoe.ultrastellas.network.ModNetwork;
 import com.tterrag.registrate.Registrate;
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import net.minecraftforge.api.distmarker.Dist;
@@ -21,14 +22,16 @@ public class UltraStellas {
     public static final NonNullSupplier<Registrate> REGISTRATE = NonNullSupplier.lazy(() -> Registrate.create(MOD_ID));
 
     public UltraStellas(FMLJavaModLoadingContext context) {
-        SolarSystemPlanets.init();
-        Rockets.init();
-
         IEventBus modEventBus = context.getModEventBus();
         modEventBus.addListener(this::commonSetup);
         MinecraftForge.EVENT_BUS.register(this);
         context.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         REGISTRATE.get();
+
+        ModNetwork.init();
+
+        SolarSystemPlanets.init();
+        Rockets.init();
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
