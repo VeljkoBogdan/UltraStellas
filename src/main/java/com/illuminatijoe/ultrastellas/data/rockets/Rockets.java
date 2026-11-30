@@ -18,7 +18,7 @@ public final class Rockets {
                 .height(8f)
                 .modelScale(2f)
                 .seatHeight(3)
-                .maxSpeed(1.25f)
+                .maxSpeed(1f)
                 .acceleration(0.01f)
                 .countdownTicks(100)
                 .register();
