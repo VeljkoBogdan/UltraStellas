@@ -26,6 +26,7 @@ public final class RocketBuilder {
     int countdownTicks = 100;
     int altitude = 100;
     @Nullable String displayName;
+    private String tooltip = null;
 
     private RocketBuilder(Registrate registrate, String name) {
         this.registrate = registrate;
@@ -48,6 +49,7 @@ public final class RocketBuilder {
     public RocketBuilder acceleration(float acceleration) { this.acceleration = acceleration; return this; }
     public RocketBuilder countdownTicks(int countdownTicks) { this.countdownTicks = countdownTicks; return this; }
     public RocketBuilder altitude(int altitude) { this.altitude = altitude; return this; }
+    public RocketBuilder tooltip(String tooltip) { this.tooltip = tooltip; return this; }
 
     public RocketType register() {
         ResourceLocation modelId = model != null ?
@@ -72,8 +74,13 @@ public final class RocketBuilder {
         if (displayName != null) itemBuilder.lang(displayName);
         RegistryEntry<RocketItem> item = itemBuilder.register();
 
+        if (tooltip != null) {
+            registrate.addRawLang("item." + id.getNamespace() + "." + name + ".tooltip", tooltip);
+        }
+
         type.bind(entity::get, item::get);
         RocketRegistry.register(type);
         return type;
     }
+
 }

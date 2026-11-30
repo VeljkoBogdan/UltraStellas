@@ -1,14 +1,22 @@
 package com.illuminatijoe.ultrastellas.api.rockets;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
 
 public class RocketItem extends Item {
     private final RocketType type;
@@ -59,6 +67,15 @@ public class RocketItem extends Item {
     private static void tell(Player player, String message) {
         if (player != null) {
             player.displayClientMessage(Component.literal(message), true);
+        }
+    }
+
+    @Override
+    public void appendHoverText(@NotNull ItemStack stack, @Nullable Level level,
+                                @NotNull List<Component> lines, @NotNull TooltipFlag flag) {
+        String key = getDescriptionId() + ".tooltip";
+        if (Language.getInstance().has(key)) {
+            lines.add(Component.translatable(key).withStyle(ChatFormatting.GRAY));
         }
     }
 }

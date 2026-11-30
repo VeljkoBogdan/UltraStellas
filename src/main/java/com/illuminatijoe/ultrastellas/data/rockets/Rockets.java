@@ -13,6 +13,7 @@ public final class Rockets {
     public static void init() {
         T1 = RocketBuilder.create(UltraStellas.REGISTRATE.get(), "tier_1_rocket")
                 .displayName("Minecraft 1")
+                .tooltip("Tier 1 Rocket")
                 .tier(1)
                 .width(2f)
                 .height(8f)
