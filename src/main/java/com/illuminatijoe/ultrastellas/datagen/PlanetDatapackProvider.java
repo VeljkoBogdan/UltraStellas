@@ -147,15 +147,15 @@ public final class PlanetDatapackProvider {
             rules.add(SurfaceRules.ifTrue(
                     SurfaceRules.isBiome(planet.biomeKey(biome)),
                     SurfaceRules.sequence(
-                            SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.state(biome.surfaceBlock())),
-                            SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.state(biome.fillerBlock())))));
+                            SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.state(biome.surfaceBlock().get())),
+                            SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.state(biome.fillerBlock().get())))));
         }
 
         planet.terrain().strata().stream()
                 .sorted(Comparator.comparingInt(Planet.Stratum::belowY))
                 .forEach(stratum -> rules.add(SurfaceRules.ifTrue(
                         SurfaceRules.not(SurfaceRules.yBlockCheck(VerticalAnchor.absolute(stratum.belowY()), 0)),
-                        SurfaceRules.state(stratum.block())
+                        SurfaceRules.state(stratum.block().get())
                 )));
 
         return SurfaceRules.sequence(rules.toArray(SurfaceRules.RuleSource[]::new));

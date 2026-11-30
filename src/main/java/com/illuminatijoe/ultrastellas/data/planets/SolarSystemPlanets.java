@@ -5,8 +5,11 @@ import com.illuminatijoe.ultrastellas.api.StarSystem;
 import com.illuminatijoe.ultrastellas.api.planets.Planet;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBiome;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBuilder;
+import com.illuminatijoe.ultrastellas.data.blocks.UltraStellasBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
+
+import static com.illuminatijoe.ultrastellas.data.blocks.UltraStellasBlocks.*;
 
 public final class SolarSystemPlanets {
     public static final ResourceLocation sol = StarSystem.register(UltraStellas.MOD_ID, "sol",
@@ -33,10 +36,10 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         80f, 15f, 8f, 0xFFFFFFFF)
-                .stratum(Planet.MAX_Y, Blocks.SANDSTONE.defaultBlockState())
+                .stratum(Planet.MAX_Y, MERCURY_STONE::getDefaultState)
                 .biome("impact_basins", b -> b
                         .temperature(0.9f)
-                        .surface(Blocks.SAND.defaultBlockState(), Blocks.SANDSTONE.defaultBlockState())
+                        .surface(MERCURY_DUST::getDefaultState, MERCURY_STONE::getDefaultState)
                         .carver("minecraft:cave")
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
@@ -51,10 +54,10 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         60f, 15f, 8f, 0xFFFFFFFF)
-                .stratum(Planet.MAX_Y, Blocks.GRANITE.defaultBlockState())
+                .stratum(Planet.MAX_Y, VENUS_STONE::getDefaultState)
                 .biome("venus_surface", b -> b
                         .temperature(0.9f)
-                        .surface(Blocks.RED_SAND.defaultBlockState(), Blocks.GRANITE.defaultBlockState())
+                        .surface(VENUS_SAND::getDefaultState, VENUS_STONE::getDefaultState)
                         .carver("minecraft:cave")
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
@@ -69,10 +72,10 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         45f, 0f, 5f, 0xFFFFFFFF)
-                .stratum(Planet.MAX_Y, Blocks.RED_SANDSTONE.defaultBlockState())
+                .stratum(Planet.MAX_Y, Blocks.RED_SANDSTONE::defaultBlockState)
                 .biome("rust_plains", b -> b
                         .temperature(0.8f)
-                        .surface(Blocks.RED_SAND.defaultBlockState(), Blocks.RED_SANDSTONE.defaultBlockState())
+                        .surface(Blocks.RED_SAND::defaultBlockState, Blocks.RED_SANDSTONE::defaultBlockState)
                         .carver("minecraft:cave")
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
@@ -87,10 +90,10 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         25f, 0f, 2f, 0xFFFFFFFF)
-                .stratum(Planet.MAX_Y, Blocks.RED_TERRACOTTA.defaultBlockState())
+                .stratum(Planet.MAX_Y, Blocks.RED_TERRACOTTA::defaultBlockState)
                 .biome("jupiter_surface", b -> b
                         .temperature(0.8f)
-                        .surface(Blocks.RED_CONCRETE_POWDER.defaultBlockState(), Blocks.RED_TERRACOTTA.defaultBlockState())
+                        .surface(Blocks.RED_CONCRETE_POWDER::defaultBlockState, Blocks.RED_TERRACOTTA::defaultBlockState)
                         .carver("minecraft:cave")
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
@@ -105,10 +108,10 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         20f, 0f, 18f, 0xFFFFFFFF)
-                .stratum(Planet.MAX_Y, Blocks.YELLOW_TERRACOTTA.defaultBlockState())
+                .stratum(Planet.MAX_Y, Blocks.YELLOW_TERRACOTTA::defaultBlockState)
                 .biome("saturn_surface", b -> b
                         .temperature(0.8f)
-                        .surface(Blocks.YELLOW_CONCRETE_POWDER.defaultBlockState(), Blocks.YELLOW_TERRACOTTA.defaultBlockState())
+                        .surface(Blocks.YELLOW_CONCRETE_POWDER::defaultBlockState, Blocks.YELLOW_TERRACOTTA::defaultBlockState)
                         .carver("minecraft:cave")
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
@@ -123,10 +126,10 @@ public final class SolarSystemPlanets {
                 .noVanillaSky()
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         15f, 0f, 12f, 0xFFFFFFFF)
-                .stratum(Planet.MAX_Y, Blocks.PACKED_ICE.defaultBlockState())
+                .stratum(Planet.MAX_Y, Blocks.PACKED_ICE::defaultBlockState)
                 .biome("uranus_surface", b -> b
                         .temperature(0.8f)
-                        .surface(Blocks.ICE.defaultBlockState(), Blocks.ICE.defaultBlockState())
+                        .surface(Blocks.ICE::defaultBlockState, Blocks.ICE::defaultBlockState)
                         .carver("minecraft:cave")
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
@@ -140,16 +143,16 @@ public final class SolarSystemPlanets {
                 .noOceans()
                 .noClouds()
                 .noVanillaSky()
-                .stratum(Planet.MAX_Y, Blocks.BLUE_ICE.defaultBlockState())
+                .stratum(Planet.MAX_Y, Blocks.BLUE_ICE::defaultBlockState)
                 .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
                         10f, 0f, 26f, 0xFFFFFFFF)
                 .biome("ice_sheet", b -> b
                         .temperature(-0.8f)
-                        .surface(Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState())
+                        .surface(Blocks.SNOW_BLOCK::defaultBlockState, Blocks.PACKED_ICE::defaultBlockState)
                         .carver("minecraft:cave"))
                 .biome("frozen_craters", b -> b
                         .temperature(-0.5F)
-                        .surface(Blocks.PACKED_ICE.defaultBlockState(), Blocks.BLUE_ICE.defaultBlockState())
+                        .surface(Blocks.PACKED_ICE::defaultBlockState, Blocks.BLUE_ICE::defaultBlockState)
                         .carver("minecraft:cave"))
                 .register();
     }

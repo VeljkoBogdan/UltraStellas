@@ -8,6 +8,7 @@ import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public final class PlanetBuilder {
 
@@ -128,7 +129,7 @@ public final class PlanetBuilder {
         return this;
     }
 
-    public PlanetBuilder stratum(int belowY, BlockState block) {
+    public PlanetBuilder stratum(int belowY, Supplier<BlockState> block) {
         strata.add(new Planet.Stratum(belowY, block));
         return this;
     }

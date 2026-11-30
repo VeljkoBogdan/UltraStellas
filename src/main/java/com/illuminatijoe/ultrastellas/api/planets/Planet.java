@@ -56,7 +56,7 @@ public record Planet(
         AMPLIFIED
     }
 
-    public record Stratum(int belowY, BlockState block) {}
+    public record Stratum(int belowY, java.util.function.Supplier<BlockState> block) {}
 
     public record TerrainSettings(
             TerrainPreset preset,

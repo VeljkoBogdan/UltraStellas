@@ -13,6 +13,7 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 import javax.annotation.Nullable;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
 public record PlanetBiome(
@@ -21,8 +22,8 @@ public record PlanetBiome(
         float downfall,
         boolean precipitation,
         Colors colors,
-        BlockState surfaceBlock,
-        BlockState fillerBlock,
+        Supplier<BlockState> surfaceBlock,
+        Supplier<BlockState> fillerBlock,
         @Nullable ClimateRange climate,
         Map<GenerationStep.Decoration, List<ResourceKey<PlacedFeature>>> features,
         List<ResourceKey<ConfiguredWorldCarver<?>>> carvers,
@@ -87,8 +88,8 @@ public record PlanetBiome(
         private float downfall = 0.0F;
         private boolean precipitation = false;
         private Integer sky, fog, water, waterFog, grass, foliage;
-        private BlockState surface = Blocks.GRASS_BLOCK.defaultBlockState();
-        private BlockState filler = Blocks.DIRT.defaultBlockState();
+        private Supplier<BlockState> surface = Blocks.GRASS_BLOCK::defaultBlockState;
+        private Supplier<BlockState> filler = Blocks.DIRT::defaultBlockState;
         private ClimateRange climate;
         private final Map<GenerationStep.Decoration, List<ResourceKey<PlacedFeature>>> features =
                 new EnumMap<>(GenerationStep.Decoration.class);
@@ -110,7 +111,7 @@ public record PlanetBiome(
         public Builder grass(int rgb) { this.grass = rgb; return this; }
         public Builder foliage(int rgb) { this.foliage = rgb; return this; }
 
-        public Builder surface(BlockState top, BlockState filler) {
+        public Builder surface(Supplier<BlockState> top, Supplier<BlockState> filler) {
             this.surface = top;
             this.filler = filler;
             return this;

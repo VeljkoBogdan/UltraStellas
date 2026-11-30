@@ -1,4 +1,8 @@
 {
+  "block.ultrastellas.mercury_dust": "Mercury Dust",
+  "block.ultrastellas.mercury_stone": "Mercury Stone",
+  "block.ultrastellas.venus_sand": "Venus Sand",
+  "block.ultrastellas.venus_stone": "Venus Stone",
   "entity.ultrastellas.tier3_rocket": "Tier 3 Rocket",
   "item.ultrastellas.tier3_rocket": "Tier 3 Rocket"
 }
