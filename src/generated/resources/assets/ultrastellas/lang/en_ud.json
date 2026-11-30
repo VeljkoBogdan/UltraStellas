@@ -14,5 +14,9 @@
   "block.ultrastellas.venus_sand": "puɐS snuǝΛ",
   "block.ultrastellas.venus_stone": "ǝuoʇS snuǝΛ",
   "entity.ultrastellas.tier_1_rocket": "Ɩ ʇɟɐɹɔǝuıW",
-  "item.ultrastellas.tier_1_rocket": "Ɩ ʇɟɐɹɔǝuıW"
+  "entity.ultrastellas.tier_2_rocket": "W uoɹʇısoԀ",
+  "item.ultrastellas.tier_1_rocket": "Ɩ ʇɟɐɹɔǝuıW",
+  "item.ultrastellas.tier_1_rocket.tooltip": "ʇǝʞɔoᴚ Ɩ ɹǝı⟘",
+  "item.ultrastellas.tier_2_rocket": "W uoɹʇısoԀ",
+  "item.ultrastellas.tier_2_rocket.tooltip": "ʇǝʞɔoᴚ ᄅ ɹǝı⟘"
 }

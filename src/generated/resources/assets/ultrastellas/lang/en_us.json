@@ -14,5 +14,9 @@
   "block.ultrastellas.venus_sand": "Venus Sand",
   "block.ultrastellas.venus_stone": "Venus Stone",
   "entity.ultrastellas.tier_1_rocket": "Minecraft 1",
-  "item.ultrastellas.tier_1_rocket": "Minecraft 1"
+  "entity.ultrastellas.tier_2_rocket": "Positron M",
+  "item.ultrastellas.tier_1_rocket": "Minecraft 1",
+  "item.ultrastellas.tier_1_rocket.tooltip": "Tier 1 Rocket",
+  "item.ultrastellas.tier_2_rocket": "Positron M",
+  "item.ultrastellas.tier_2_rocket.tooltip": "Tier 2 Rocket"
 }

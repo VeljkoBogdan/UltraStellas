@@ -2,11 +2,13 @@ High:
 
 - [x] Planet records
 - [x] Simple Datagen
-- [ ] Add UI
--  Add a way to get to planets in survival
-- [ ] Add rockets (maybe use galactricraft models?)
+- [x] Add UI
+- [ ] Add a way to get to planets in survival
+- [x] Add T2 rocket
+- [ ] Add T3 rocket
 
 Low:
+
 - [ ] Add custom noise generators idk how hard this can be
 - [x] Add custom or no sun setting
 - [x] Add ability to remove clouds for planets
