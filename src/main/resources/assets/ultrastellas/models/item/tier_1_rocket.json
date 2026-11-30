@@ -1,10 +1,10 @@
 {
   "loader": "forge:obj",
-  "model": "ultrastellas:models/entity/rocket/tier3rocket.obj",
+  "model": "ultrastellas:models/entity/rocket/tier_1_rocket.obj",
   "flip_v": true,
   "textures": {
-    "particle": "ultrastellas:entity/rocket/tier3rocket",
-    "texture": "ultrastellas:entity/rocket/tier3rocket"
+    "particle": "ultrastellas:entity/rocket/tier_1_rocket",
+    "texture": "ultrastellas:entity/rocket/tier_1_rocket"
   },
   "display": {
     "gui": { "rotation": [30, 225, 45], "translation": [0, -4.9, -2.8], "scale": [0.15, 0.15, 0.15] },

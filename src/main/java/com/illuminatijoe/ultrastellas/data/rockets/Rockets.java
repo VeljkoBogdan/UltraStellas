@@ -6,20 +6,21 @@ import com.illuminatijoe.ultrastellas.api.rockets.RocketType;
 
 public final class Rockets {
 
-    public static RocketType T3;
+    public static RocketType T1;
 
     private Rockets() {}
 
     public static void init() {
-        T3 = RocketBuilder.create(UltraStellas.REGISTRATE.get(), "tier3_rocket")
-                .displayName("Tier 3 Rocket")
+        T1 = RocketBuilder.create(UltraStellas.REGISTRATE.get(), "tier_1_rocket")
+                .displayName("Minecraft 1")
                 .tier(1)
-                .width(3.6f)
-                .height(8.0f)
-                .seatHeight(2.5)
-                .maxSpeed(1.5f)
-                .acceleration(0.03f)
-                .countdownTicks(200)
+                .width(2f)
+                .height(8f)
+                .modelScale(2f)
+                .seatHeight(3)
+                .maxSpeed(1.25f)
+                .acceleration(0.01f)
+                .countdownTicks(100)
                 .register();
     }
 }

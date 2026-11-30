@@ -41,7 +41,7 @@ public class RocketRenderer extends EntityRenderer<RocketEntity> {
         poseStack.mulPose(Axis.YP.rotationDegrees(-yaw));
         float scale = type.modelScale();
         poseStack.scale(scale, scale, scale);
-        poseStack.translate(-0.5, 0.0, -0.5);
+        // poseStack.translate(-0.5, 0.0, -0.5);
 
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TextureAtlas.LOCATION_BLOCKS));
         Minecraft.getInstance().getItemRenderer().renderModelLists(model, ItemStack.EMPTY, packedLight,
