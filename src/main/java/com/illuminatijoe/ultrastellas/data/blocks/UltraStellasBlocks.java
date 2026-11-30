@@ -32,6 +32,31 @@ public final class UltraStellasBlocks {
     public static final BlockEntry<Block> VENUS_STONE = createStoneBlock("venus_stone",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/venus_stone"));
 
+    public static final BlockEntry<Block> MARS_DUST = createDirtBlock("mars_dust",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/mars_dust"));
+    public static final BlockEntry<Block> MARS_STONE = createStoneBlock("mars_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/mars_stone"));
+
+    public static final BlockEntry<Block> JUPITER_DUST = createDirtBlock("jupiter_dust",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/jupiter_dust"));
+    public static final BlockEntry<Block> JUPITER_STONE = createStoneBlock("jupiter_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/venus_stone"));
+
+    public static final BlockEntry<Block> SATURN_SAND = createDirtBlock("saturn_sand",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/saturn_sand"));
+    public static final BlockEntry<Block> SATURN_STONE = createStoneBlock("saturn_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/saturn_stone"));
+
+    public static final BlockEntry<Block> URANUS_ICE = createStoneBlock("uranus_ice",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/uranus_ice"));
+    public static final BlockEntry<Block> URANUS_STONE = createStoneBlock("uranus_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/uranus_stone"));
+
+    public static final BlockEntry<Block> NEPTUNE_ICE = createStoneBlock("neptune_ice",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/neptune_ice"));
+    public static final BlockEntry<Block> NEPTUNE_STONE = createStoneBlock("neptune_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/neptune_stone"));
+
     public static void init() {}
 
     public static BlockEntry<Block> createDirtBlock(String name, ResourceLocation texture) {
@@ -46,6 +71,26 @@ public final class UltraStellasBlocks {
         return UltraStellas.REGISTRATE.get().block(name, blockSupplier)
                 .initialProperties(properties)
                 .tag(BlockTags.DIRT, BlockTags.MINEABLE_WITH_SHOVEL)
+                .addLayer(type)
+                .blockstate((ctx, prov) ->
+                        prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), texture)))
+                .item(BlockItem::new)
+                .build()
+                .register();
+    }
+
+    public static BlockEntry<Block> createSandBlock(String name, ResourceLocation texture) {
+        return createSandBlock(name, Block::new, texture, () -> Blocks.SAND, () -> RenderType::solid);
+    }
+
+    public static BlockEntry<Block> createSandBlock(String name,
+                                                    NonNullFunction<BlockBehaviour.Properties, Block> blockSupplier,
+                                                    ResourceLocation texture,
+                                                    NonNullSupplier<? extends Block> properties,
+                                                    Supplier<Supplier<RenderType>> type) {
+        return UltraStellas.REGISTRATE.get().block(name, blockSupplier)
+                .initialProperties(properties)
+                .tag(BlockTags.SAND, BlockTags.MINEABLE_WITH_SHOVEL)
                 .addLayer(type)
                 .blockstate((ctx, prov) ->
                         prov.simpleBlock(ctx.get(), prov.models().cubeAll(ctx.getName(), texture)))

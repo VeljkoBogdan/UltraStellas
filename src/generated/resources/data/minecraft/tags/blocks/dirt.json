@@ -1,6 +1,9 @@
 {
   "values": [
     "ultrastellas:mercury_dust",
-    "ultrastellas:venus_sand"
+    "ultrastellas:venus_sand",
+    "ultrastellas:mars_dust",
+    "ultrastellas:jupiter_dust",
+    "ultrastellas:saturn_sand"
   ]
 }

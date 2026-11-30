@@ -404,7 +404,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:red_sand"
+                  "Name": "ultrastellas:mars_dust"
                 }
               }
             },
@@ -420,7 +420,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:red_sandstone"
+                  "Name": "ultrastellas:mars_stone"
                 }
               }
             }
@@ -443,7 +443,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:red_sandstone"
+            "Name": "ultrastellas:mars_stone"
           }
         }
       }

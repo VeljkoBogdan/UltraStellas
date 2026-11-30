@@ -404,7 +404,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:ice"
+                  "Name": "ultrastellas:uranus_ice"
                 }
               }
             },
@@ -420,7 +420,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:ice"
+                  "Name": "ultrastellas:uranus_stone"
                 }
               }
             }
@@ -443,7 +443,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:packed_ice"
+            "Name": "ultrastellas:uranus_stone"
           }
         }
       }

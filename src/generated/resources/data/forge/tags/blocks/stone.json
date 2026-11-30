@@ -1,6 +1,13 @@
 {
   "values": [
     "ultrastellas:mercury_stone",
-    "ultrastellas:venus_stone"
+    "ultrastellas:venus_stone",
+    "ultrastellas:mars_stone",
+    "ultrastellas:jupiter_stone",
+    "ultrastellas:saturn_stone",
+    "ultrastellas:uranus_ice",
+    "ultrastellas:uranus_stone",
+    "ultrastellas:neptune_ice",
+    "ultrastellas:neptune_stone"
   ]
 }

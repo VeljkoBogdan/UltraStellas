@@ -404,7 +404,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:snow_block"
+                  "Name": "ultrastellas:neptune_ice"
                 }
               }
             },
@@ -420,7 +420,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:packed_ice"
+                  "Name": "ultrastellas:neptune_stone"
                 }
               }
             }
@@ -466,7 +466,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:blue_ice"
+                  "Name": "ultrastellas:neptune_stone"
                 }
               }
             }
@@ -489,7 +489,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:blue_ice"
+            "Name": "ultrastellas:neptune_stone"
           }
         }
       }

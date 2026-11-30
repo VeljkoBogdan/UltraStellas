@@ -404,7 +404,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:yellow_concrete_powder"
+                  "Name": "ultrastellas:saturn_sand"
                 }
               }
             },
@@ -420,7 +420,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:yellow_terracotta"
+                  "Name": "ultrastellas:saturn_stone"
                 }
               }
             }
@@ -443,7 +443,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:yellow_terracotta"
+            "Name": "ultrastellas:saturn_stone"
           }
         }
       }

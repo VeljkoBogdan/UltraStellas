@@ -404,7 +404,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:red_concrete_powder"
+                  "Name": "ultrastellas:jupiter_dust"
                 }
               }
             },
@@ -420,7 +420,7 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:red_terracotta"
+                  "Name": "ultrastellas:jupiter_stone"
                 }
               }
             }
@@ -443,7 +443,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:red_terracotta"
+            "Name": "ultrastellas:jupiter_stone"
           }
         }
       }
