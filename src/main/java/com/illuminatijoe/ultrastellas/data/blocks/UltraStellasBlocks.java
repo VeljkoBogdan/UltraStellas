@@ -24,25 +24,35 @@ public final class UltraStellasBlocks {
 
     public static final BlockEntry<Block> MERCURY_STONE = createStoneBlock("mercury_stone",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/mercury_stone"));
-    public static final BlockEntry<Block> MERCURY_DUST = createDirtBlock("mercury_dust",
+    public static final BlockEntry<Block> MERCURY_DUST = createSandBlock("mercury_dust",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/mercury_dust"));
 
-    public static final BlockEntry<Block> VENUS_SAND = createDirtBlock("venus_sand",
+    public static final BlockEntry<Block> VENUS_SAND = createSandBlock("venus_sand",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/venus_sand"));
     public static final BlockEntry<Block> VENUS_STONE = createStoneBlock("venus_stone",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/venus_stone"));
 
-    public static final BlockEntry<Block> MARS_DUST = createDirtBlock("mars_dust",
+    public static final BlockEntry<Block> MOON_DUST = createSandBlock("moon_dust",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/moon_dust"));
+    public static final BlockEntry<Block> MOON_STONE = createStoneBlock("moon_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/moon_stone"));
+
+    public static final BlockEntry<Block> MARS_DUST = createSandBlock("mars_dust",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/mars_dust"));
     public static final BlockEntry<Block> MARS_STONE = createStoneBlock("mars_stone",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/mars_stone"));
 
-    public static final BlockEntry<Block> JUPITER_DUST = createDirtBlock("jupiter_dust",
+    public static final BlockEntry<Block> CERES_DUST = createSandBlock("ceres_dust",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/ceres_dust"));
+    public static final BlockEntry<Block> CERES_STONE = createStoneBlock("ceres_stone",
+            ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/ceres_stone"));
+
+    public static final BlockEntry<Block> JUPITER_DUST = createSandBlock("jupiter_dust",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/jupiter_dust"));
     public static final BlockEntry<Block> JUPITER_STONE = createStoneBlock("jupiter_stone",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/venus_stone"));
 
-    public static final BlockEntry<Block> SATURN_SAND = createDirtBlock("saturn_sand",
+    public static final BlockEntry<Block> SATURN_SAND = createSandBlock("saturn_sand",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/saturn_sand"));
     public static final BlockEntry<Block> SATURN_STONE = createStoneBlock("saturn_stone",
             ResourceLocation.fromNamespaceAndPath(UltraStellas.MOD_ID, "block/planets/saturn_stone"));

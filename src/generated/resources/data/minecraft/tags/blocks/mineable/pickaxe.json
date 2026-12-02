@@ -2,7 +2,9 @@
   "values": [
     "ultrastellas:mercury_stone",
     "ultrastellas:venus_stone",
+    "ultrastellas:moon_stone",
     "ultrastellas:mars_stone",
+    "ultrastellas:ceres_stone",
     "ultrastellas:jupiter_stone",
     "ultrastellas:saturn_stone",
     "ultrastellas:uranus_ice",

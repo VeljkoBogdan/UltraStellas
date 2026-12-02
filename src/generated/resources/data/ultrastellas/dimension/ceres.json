@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:ceres",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:ceres_rust_plains"
+    },
+    "settings": "ultrastellas:ceres"
+  }
+}

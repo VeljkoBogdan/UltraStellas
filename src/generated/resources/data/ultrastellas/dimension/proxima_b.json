@@ -1,0 +1,11 @@
+{
+  "type": "ultrastellas:proxima_b",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "ultrastellas:proxima_b_impact_basins"
+    },
+    "settings": "ultrastellas:proxima_b"
+  }
+}

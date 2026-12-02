@@ -1,6 +1,7 @@
 package com.illuminatijoe.ultrastellas;
 
 import com.illuminatijoe.ultrastellas.data.blocks.UltraStellasBlocks;
+import com.illuminatijoe.ultrastellas.data.planets.AlphaCentauriPlanets;
 import com.illuminatijoe.ultrastellas.data.rockets.Rockets;
 import com.illuminatijoe.ultrastellas.data.planets.SolarSystemPlanets;
 import com.illuminatijoe.ultrastellas.network.ModNetwork;
@@ -33,6 +34,7 @@ public class UltraStellas {
 
         UltraStellasBlocks.init();
         SolarSystemPlanets.init();
+        AlphaCentauriPlanets.init();
         Rockets.init();
     }
 

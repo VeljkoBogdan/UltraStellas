@@ -5,19 +5,21 @@ import com.illuminatijoe.ultrastellas.api.StarSystem;
 import com.illuminatijoe.ultrastellas.api.planets.Planet;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBiome;
 import com.illuminatijoe.ultrastellas.api.planets.PlanetBuilder;
-import com.illuminatijoe.ultrastellas.data.blocks.UltraStellasBlocks;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Blocks;
 
 import static com.illuminatijoe.ultrastellas.data.blocks.UltraStellasBlocks.*;
 
 public final class SolarSystemPlanets {
-    public static final ResourceLocation sol = StarSystem.register(UltraStellas.MOD_ID, "sol",
+    public static final ResourceLocation SOL = StarSystem.register(UltraStellas.MOD_ID, "sol",
             0xFFFFD27F, 7f).id();
 
     public static Planet MERCURY;
     public static Planet VENUS;
+    public static Planet EARTH;
+    public static Planet MOON;
     public static Planet MARS;
+    public static Planet CERES;
     public static Planet JUPITER;
     public static Planet SATURN;
     public static Planet URANUS;
@@ -27,8 +29,8 @@ public final class SolarSystemPlanets {
 
     public static void init() {
         MERCURY = PlanetBuilder.create(UltraStellas.MOD_ID, "mercury")
-                .tier(1)
-                .system(sol).orbit(1f, 90f, 40f).mapStyle(0x75674d, 3.3f)
+                .tier(2)
+                .system(SOL).orbit(1f, 90f, 40f).mapStyle(0x75674d, 3.3f)
                 .gravity(1.3f).temperature(80).breathable(false)
                 .sky(0x635748).fog(0x544f49)
                 .noOceans()
@@ -45,8 +47,8 @@ public final class SolarSystemPlanets {
                 .register();
 
         VENUS = PlanetBuilder.create(UltraStellas.MOD_ID, "venus")
-                .tier(1)
-                .system(sol).orbit(2f, 90f, 25f).mapStyle(0x695c34, 2.4f)
+                .tier(2)
+                .system(SOL).orbit(2f, 90f, 25f).mapStyle(0x695c34, 2.3f)
                 .gravity(1.1f).temperature(50).breathable(false)
                 .sky(0x8f8871).fog(0x635d49)
                 .noOceans()
@@ -62,9 +64,38 @@ public final class SolarSystemPlanets {
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
 
-        MARS = PlanetBuilder.create(UltraStellas.MOD_ID, "mars")
+        EARTH = PlanetBuilder.create(UltraStellas.MOD_ID, "earth")
                 .tier(1)
-                .system(sol).orbit(3f, 90f, 120f).mapStyle(0xC1440E, 2.6f)
+                .existingDimension(ResourceLocation.parse("minecraft:overworld"))
+                .system(SOL).orbit(2.75f, 70f, 70f)
+                .mapStyle(0x263270, 2.5f)
+                .gravity(1f).temperature(15).breathable(true)
+                .register();
+
+        MOON = PlanetBuilder.create(UltraStellas.MOD_ID, "moon")
+                .tier(1)
+                .moonOf(EARTH.id())
+                .system(SOL).orbit(2.5f, 20f, 25f).mapStyle(0x695c34, 2.3f)
+                .gravity(1.1f).temperature(50).breathable(false)
+                .sky(0x000000).fog(0x454545)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        55f, 15f, 8f, 0xFFFFFFFF)
+                .sun(ResourceLocation.parse("ultrastellas:textures/environment/earth.png"),
+                        70f, 60f, 33f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, MOON_STONE::getDefaultState)
+                .biome("moon_craters", b -> b
+                        .temperature(0.9f)
+                        .surface(MOON_DUST::getDefaultState, MOON_STONE::getDefaultState)
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
+        MARS = PlanetBuilder.create(UltraStellas.MOD_ID, "mars")
+                .tier(2)
+                .system(SOL).orbit(3.5f, 90f, 120f).mapStyle(0xC1440E, 1.2f)
                 .gravity(0.38f).temperature(-60).breathable(false)
                 .sky(0xc9a27a).fog(0xb07a5a)
                 .noOceans()
@@ -80,9 +111,27 @@ public final class SolarSystemPlanets {
                         .climate(PlanetBiome.ClimateRange.any()))
                 .register();
 
+        CERES = PlanetBuilder.create(UltraStellas.MOD_ID, "ceres")
+                .tier(3)
+                .system(SOL).orbit(4.5f, 90f, 120f).mapStyle(0xC1440E, 2.6f)
+                .gravity(0.38f).temperature(-60).breathable(false)
+                .sky(0xc9a27a).fog(0xb07a5a)
+                .noOceans()
+                .noClouds()
+                .noVanillaSky()
+                .sun(ResourceLocation.parse("minecraft:textures/environment/sun.png"),
+                        45f, 0f, 5f, 0xFFFFFFFF)
+                .stratum(Planet.MAX_Y, CERES_STONE::getDefaultState)
+                .biome("rust_plains", b -> b
+                        .temperature(0.8f)
+                        .surface(CERES_DUST::getDefaultState, CERES_STONE::getDefaultState)
+                        .carver("minecraft:cave")
+                        .climate(PlanetBiome.ClimateRange.any()))
+                .register();
+
         JUPITER = PlanetBuilder.create(UltraStellas.MOD_ID, "jupiter")
-                .tier(2)
-                .system(sol).orbit(6f, 200f, 90f).mapStyle(0x803d2d, 5f)
+                .tier(-1)
+                .system(SOL).orbit(6f, 200f, 90f).mapStyle(0x803d2d, 5f)
                 .gravity(1.5f).temperature(60).breathable(false)
                 .sky(0x9c8041).fog(0x96762c)
                 .noOceans()
@@ -99,8 +148,8 @@ public final class SolarSystemPlanets {
                 .register();
 
         SATURN = PlanetBuilder.create(UltraStellas.MOD_ID, "saturn")
-                .tier(2)
-                .system(sol).orbit(7f, 250f, 280f).mapStyle(0x7d802d, 5.2f)
+                .tier(-1)
+                .system(SOL).orbit(7f, 250f, 280f).mapStyle(0x7d802d, 5.2f)
                 .gravity(1.5f).temperature(60).breathable(false)
                 .sky(0x9ba838).fog(0x6d7a49)
                 .noOceans()
@@ -118,7 +167,7 @@ public final class SolarSystemPlanets {
 
         URANUS = PlanetBuilder.create(UltraStellas.MOD_ID, "uranus")
                 .tier(3)
-                .system(sol).orbit(8f, 340f, 330f).mapStyle(0x31c8d6, 1.8f)
+                .system(SOL).orbit(8f, 340f, 330f).mapStyle(0x31c8d6, 1.8f)
                 .gravity(1.5f).temperature(60).breathable(false)
                 .sky(0xc5e0e0).fog(0xc5e0e0)
                 .noOceans()
@@ -136,7 +185,7 @@ public final class SolarSystemPlanets {
 
         NEPTUNE = PlanetBuilder.create(UltraStellas.MOD_ID, "neptune")
                 .tier(3)
-                .system(sol).orbit(9f, 400f, 50f).mapStyle(0x18208f, 1.9f)
+                .system(SOL).orbit(9f, 400f, 50f).mapStyle(0x18208f, 1.9f)
                 .gravity(0.9f).temperature(-30).breathable(false)
                 .sky(0x0a1030).fog(0x1a2a55)
                 .terrain(Planet.TerrainPreset.AMPLIFIED)
