@@ -168,6 +168,7 @@ public class PlanetMapScreen extends CustomModularScreen {
     private String travelLabel() {
         Planet planet = selection.body;
         if (planet == null) return "Select a planet";
+        if (planet.tier() == -1) return "Planet has no surface";
         if (planet.tier() > rocketTier) return "Needs tier " + planet.tier();
         return "Travel to " + bodyName(planet);
     }

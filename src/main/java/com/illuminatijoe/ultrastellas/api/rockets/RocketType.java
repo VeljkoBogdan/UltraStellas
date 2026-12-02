@@ -54,5 +54,7 @@ public final class RocketType {
     public int altitude() { return altitude; }
     public EntityType<RocketEntity> entityType() { return entityType.get(); }
     public Item item() { return item.get(); }
-    public boolean canReach(int planetTier) { return tier >= planetTier; }
+    public boolean canReach(int planetTier) {
+        return tier >= planetTier && planetTier != -1;
+    }
 }
