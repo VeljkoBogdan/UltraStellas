@@ -35,5 +35,11 @@ public final class ModNetwork {
                 .decoder(RocketDescendPacket::decode)
                 .consumerMainThread(RocketDescendPacket::handle)
                 .add();
+
+        CHANNEL.messageBuilder(TeleportDestinationPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(TeleportDestinationPacket::encode)
+                .decoder(TeleportDestinationPacket::decode)
+                .consumerMainThread(TeleportDestinationPacket::handle)
+                .add();
     }
 }

@@ -144,7 +144,7 @@ public class PlanetMapScreen extends CustomModularScreen {
 
     private void travel() {
         Planet planet = selection.body;
-        if (planet == null || planet.tier() > rocketTier) return;
+        if (planet == null || planet.tier() > rocketTier || planet.tier() <= -1) return;
         choiceMade = true;
         ModNetwork.CHANNEL.sendToServer(new RocketChoicePacket(rocketId, planet.id()));
         Minecraft.getInstance().setScreen(null);

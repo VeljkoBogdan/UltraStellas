@@ -28,8 +28,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.ITeleporter;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
@@ -37,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Function;
 
 public class RocketEntity extends Entity {
     public enum State { IDLE, COUNTDOWN, ASCENDING, ORBIT, DESCENDING };
@@ -50,6 +53,7 @@ public class RocketEntity extends Entity {
     private Vec3 launchPos = Vec3.ZERO;
     @Nullable private UUID pilotId;
     private boolean awaitingDestination;
+    private boolean forceEject;
 
     public RocketEntity(EntityType<? extends RocketEntity> entityType, Level level, RocketType rocketType) {
         super(entityType, level);
@@ -81,13 +85,22 @@ public class RocketEntity extends Entity {
 
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag pCompound) {
-
+    protected void readAdditionalSaveData(CompoundTag tag) {
+        setState(State.values()[Mth.clamp(tag.getInt("state"), 0, State.values().length - 1)]);
+        launchPos = new Vec3(tag.getDouble("launch_x"), tag.getDouble("launch_y"),
+                tag.getDouble("launch_z"));
+        pilotId = tag.hasUUID("pilot") ? tag.getUUID("pilot") : null;
+        awaitingDestination = tag.getBoolean("awaiting_destination");
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag pCompound) {
-
+    protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putInt("state", getState().ordinal());
+        tag.putDouble("launch_x", launchPos.x);
+        tag.putDouble("launch_y", launchPos.y);
+        tag.putDouble("launch_z", launchPos.z);
+        if (pilotId != null) tag.putUUID("pilot", pilotId);
+        tag.putBoolean("awaiting_destination", awaitingDestination);
     }
 
     @Override
@@ -196,10 +209,7 @@ public class RocketEntity extends Entity {
 
     public void handleChoice(ServerPlayer player, @Nullable ResourceLocation planetId) {
         if (getState() != State.ORBIT || !awaitingDestination || getFirstPassenger() != player) return;
-        if (planetId == null) {
-            returnToPad(player);
-            return;
-        }
+        if (planetId == null) { returnToPad(player); return; }
 
         Optional<Planet> planet = PlanetRegistry.get(planetId);
         if (planet.isEmpty() || !rocketType.canReach(planet.get().tier())) return;
@@ -208,8 +218,33 @@ public class RocketEntity extends Entity {
     }
 
     protected void travelTo(ServerPlayer player, Planet planet) {
+        ServerLevel target = player.server.getLevel(planet.levelKey());
+        if (target == null) return;
+
         awaitingDestination = false;
-        player.displayClientMessage(Component.literal("Press Space to descend"), true);
+        forceEjectPassengers();
+
+        double y = target.getMaxBuildHeight() + 20;
+        Vec3 arrival = new Vec3(launchPos.x, y, launchPos.z);
+
+        Entity moved = changeDimension(target, new ITeleporter() {
+            @Override
+            public @NotNull PortalInfo getPortalInfo(Entity entity, ServerLevel destWorld,
+                                                     Function<ServerLevel, PortalInfo> defaultPortalInfo) {
+                return new PortalInfo(arrival, Vec3.ZERO, entity.getYRot(), 0f);
+            }
+
+            @Override
+            public boolean isVanilla() {
+                return false;
+            }
+        });
+
+        if (moved instanceof RocketEntity newRocket) {
+            player.teleportTo(target, arrival.x, arrival.y, arrival.z, player.getYRot(), 0f);
+            player.startRiding(newRocket, true);
+            player.displayClientMessage(Component.literal("Press Space to descend"), true);
+        }
     }
 
     private boolean pilotLeft() {
@@ -227,7 +262,7 @@ public class RocketEntity extends Entity {
 
     private void returnToPad(@Nullable ServerPlayer player) {
         awaitingDestination = false;
-        ejectPassengers();
+        forceEjectPassengers();
         noPhysics = false;
         setDeltaMovement(Vec3.ZERO);
         setPos(launchPos.x, launchPos.y, launchPos.z);
@@ -322,5 +357,21 @@ public class RocketEntity extends Entity {
     @Override
     public double getPassengersRidingOffset() {
         return rocketType.seatHeight();
+    }
+
+    public boolean canRiderLeave() {
+        boolean creative = false;
+        if (getFirstPassenger() != null && getFirstPassenger() instanceof ServerPlayer player)
+            creative = player.getAbilities().instabuild;
+        return forceEject || creative || isRemoved() || (getState() == State.IDLE && onGround());
+    }
+
+    private void forceEjectPassengers() {
+        forceEject = true;
+        try {
+            ejectPassengers();
+        } finally {
+            forceEject = false;
+        }
     }
 }
