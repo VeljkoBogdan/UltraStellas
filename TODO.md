@@ -15,8 +15,8 @@ Low:
 - [x] Add ability to remove clouds for planets
 - [ ] Add default ores and config that turns default ore generation on or off
 - [ ] Add custom particle support
-- [x] Add Andromeda
-- [ ] Add blocks to andromeda planets
+- [x] Add Alpha Centauri
+- [ ] Add blocks to a-centauri planets
 - [x] Add earth sprite
 - [x] Add Alpha Centauri suns sprite
 - [x] Add Luna
