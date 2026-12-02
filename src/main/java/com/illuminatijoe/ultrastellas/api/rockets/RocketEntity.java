@@ -363,15 +363,23 @@ public class RocketEntity extends Entity {
         boolean creative = false;
         if (getFirstPassenger() != null && getFirstPassenger() instanceof ServerPlayer player)
             creative = player.getAbilities().instabuild;
-        return forceEject || creative || isRemoved() || (getState() == State.IDLE && onGround());
+        return forceEject ||
+                creative ||
+                isRemoved() ||
+                ((getState() == State.IDLE || getState() == State.COUNTDOWN) && onGround());
     }
 
     private void forceEjectPassengers() {
         forceEject = true;
         try {
+            markSafe(getFirstPassenger());
             ejectPassengers();
         } finally {
             forceEject = false;
         }
+    }
+
+    public static void markSafe(Entity entity) {
+        entity.getPersistentData().putLong("ultrastellas_safe_until", entity.level().getGameTime() + 40);
     }
 }
