@@ -70,6 +70,8 @@ public class SystemMapWidget extends Widget<SystemMapWidget> implements Interact
                 painter.ring(body.x(), body.y(), orbit.radius() + 3F, SELECTION_COLOR);
             }
         }
+
+        painter.flush();
     }
 
     private static void drawStarfield(MapPainter painter, int w, int h) {
