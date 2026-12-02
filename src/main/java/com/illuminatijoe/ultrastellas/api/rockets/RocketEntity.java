@@ -6,6 +6,7 @@ import com.illuminatijoe.ultrastellas.client.ui.PlanetMapScreen;
 import com.illuminatijoe.ultrastellas.network.ModNetwork;
 import com.illuminatijoe.ultrastellas.network.OpenDestinationPacket;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,8 +24,10 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -372,7 +375,8 @@ public class RocketEntity extends Entity {
     private void forceEjectPassengers() {
         forceEject = true;
         try {
-            markSafe(getFirstPassenger());
+            if (!(getFirstPassenger() instanceof ServerPlayer player)) return;
+            markSafe(player);
             ejectPassengers();
         } finally {
             forceEject = false;
@@ -381,5 +385,23 @@ public class RocketEntity extends Entity {
 
     public static void markSafe(Entity entity) {
         entity.getPersistentData().putLong("ultrastellas_safe_until", entity.level().getGameTime() + 40);
+    }
+
+    @Override
+    public @NotNull Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        double distance = getBbWidth() / 2.0 + passenger.getBbWidth() / 2.0 + 0.6;
+
+        for (int i = 0; i < 4; i++) {
+            double angle = Math.toRadians(getYRot() - 90.0 + 90.0 * i);
+            double x = getX() - Math.sin(angle) * distance;
+            double z = getZ() + Math.cos(angle) * distance;
+
+            BlockPos pos = BlockPos.containing(x, getY(), z);
+            Vec3 spot = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), pos, false);
+            if (spot != null) {
+                return spot;
+            }
+        }
+        return super.getDismountLocationForPassenger(passenger);
     }
 }
