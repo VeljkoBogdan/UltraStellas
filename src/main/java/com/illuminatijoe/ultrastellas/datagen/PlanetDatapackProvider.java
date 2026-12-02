@@ -38,7 +38,7 @@ public final class PlanetDatapackProvider {
     }
 
     public static RegistrySetBuilder registrySet(Collection<Planet> planets) {
-        List<Planet> list = List.copyOf(planets);
+        List<Planet> list = planets.stream().filter(p -> !p.isExisting()).toList();
         return new RegistrySetBuilder()
                 .add(Registries.DIMENSION_TYPE,
                         ctx -> list.forEach(planet -> registerDimensionType(ctx, planet)))

@@ -67,7 +67,10 @@ public final class PlanetBuilder {
     private float mapRadius = 3f;
 
     // tier
-    int tier = 1;
+    private int tier = 1;
+
+    // existing
+    private ResourceLocation existingDimension = null;
 
     private PlanetBuilder(ResourceLocation id) {
         this.id = id;
@@ -106,6 +109,10 @@ public final class PlanetBuilder {
     public PlanetBuilder system(ResourceLocation id) { this.system = id; return this; }
     public PlanetBuilder moonOf(ResourceLocation id) { this.parent = id; return this; }
     public PlanetBuilder tier(int tier) { this.tier = tier; return this; }
+    public PlanetBuilder existingDimension(ResourceLocation existingDimension) {
+        this.existingDimension = existingDimension;
+        return this;
+    }
     public PlanetBuilder defaultFluid(BlockState state, int seaLevel) {
         this.defaultFluid = state;
         this.seaLevel = seaLevel;
@@ -168,7 +175,7 @@ public final class PlanetBuilder {
     }
 
     public Planet build() {
-        if (biomes.isEmpty()) {
+        if (existingDimension == null && biomes.isEmpty()) {
             throw new IllegalStateException("Planet " + id + " needs at least one biome");
         }
         if (new HashSet<>(biomeNames).size() != biomeNames.size()) {
@@ -206,7 +213,8 @@ public final class PlanetBuilder {
                 new Planet.SkySettings(vanillaSky, cloudHeight, suns),
                 built,
                 new Planet.Orbit(system, parent, orbitDistance, orbitPeriod, orbitStart, mapColor, mapRadius),
-                tier);
+                tier,
+                existingDimension);
     }
 
     public Planet register() {

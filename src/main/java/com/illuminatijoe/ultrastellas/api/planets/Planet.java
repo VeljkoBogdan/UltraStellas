@@ -22,7 +22,8 @@ public record Planet(
         SkySettings sky,
         List<PlanetBiome> biomes,
         Orbit orbit,
-        int tier
+        int tier,
+        @Nullable ResourceLocation existingDimension
 ) {
 
     public static final float DEFAULT_CLOUD_HEIGHT = 192.0f;
@@ -79,6 +80,10 @@ public record Planet(
     public record Orbit(ResourceLocation system, @Nullable ResourceLocation parent, float distance, float periodSeconds,
                         float startDeg, int argb, float radius) {}
 
+    public boolean isExisting() {
+        return existingDimension != null;
+    }
+
     public ResourceKey<DimensionType> dimensionTypeKey() {
         return ResourceKey.create(Registries.DIMENSION_TYPE, id);
     }
@@ -88,7 +93,7 @@ public record Planet(
     }
 
     public ResourceKey<Level> levelKey() {
-        return ResourceKey.create(Registries.DIMENSION, id);
+        return ResourceKey.create(Registries.DIMENSION, existingDimension != null ? existingDimension : id);
     }
 
     public ResourceKey<NoiseGeneratorSettings> noiseKey() {
