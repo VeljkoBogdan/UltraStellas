@@ -18,6 +18,7 @@ public final class RocketType {
     private final float acceleration;
     private final int countdownTicks;
     private final int altitude;
+    private final int fuelCapacity;
 
     private Supplier<EntityType<RocketEntity>> entityType;
     private Supplier<? extends Item> item;
@@ -34,6 +35,7 @@ public final class RocketType {
         this.acceleration = b.acceleration;
         this.countdownTicks = b.countdownTicks;
         this.altitude = b.altitude;
+        this.fuelCapacity = b.fuelCapacity;
     }
 
     void bind(Supplier<EntityType<RocketEntity>> entityType, Supplier<? extends Item> item) {
@@ -56,5 +58,9 @@ public final class RocketType {
     public Item item() { return item.get(); }
     public boolean canReach(int planetTier) {
         return tier >= planetTier && planetTier != -1;
+    }
+
+    public int getFuelCapacity() {
+        return fuelCapacity;
     }
 }

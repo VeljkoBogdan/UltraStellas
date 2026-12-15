@@ -3,7 +3,7 @@ High:
 - [x] Planet records
 - [x] Simple Datagen
 - [x] Add UI
-- [ ] Add a way to get to planets in survival
+- [X] Add a way to get to planets in survival
 - [x] Add T2 rocket
 - [ ] Add T3 rocket
 - [ ] Add T4 rocket

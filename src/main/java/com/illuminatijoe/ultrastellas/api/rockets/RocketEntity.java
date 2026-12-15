@@ -2,11 +2,11 @@ package com.illuminatijoe.ultrastellas.api.rockets;
 
 import com.illuminatijoe.ultrastellas.api.PlanetRegistry;
 import com.illuminatijoe.ultrastellas.api.planets.Planet;
-import com.illuminatijoe.ultrastellas.client.ui.PlanetMapScreen;
+import com.illuminatijoe.ultrastellas.data.UltraStellasTags;
 import com.illuminatijoe.ultrastellas.network.ModNetwork;
 import com.illuminatijoe.ultrastellas.network.OpenDestinationPacket;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -34,7 +34,19 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.PortalInfo;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.SoundAction;
+import net.minecraftforge.common.SoundActions;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.ITeleporter;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.FluidActionResult;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidUtil;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+import net.minecraftforge.fluids.capability.templates.FluidTank;
+import net.minecraftforge.items.wrapper.PlayerInvWrapper;
 import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
@@ -45,14 +57,18 @@ import java.util.UUID;
 import java.util.function.Function;
 
 public class RocketEntity extends Entity {
-    public enum State { IDLE, COUNTDOWN, ASCENDING, ORBIT, DESCENDING };
+    public enum State { IDLE, COUNTDOWN, ASCENDING, ORBIT, DESCENDING }
 
     private static final EntityDataAccessor<Integer> DATA_STATE =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
     public static final EntityDataAccessor<Integer> DATA_COUNTDOWN =
             SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> DATA_FUEL =
+            SynchedEntityData.defineId(RocketEntity.class, EntityDataSerializers.INT);
 
     private final RocketType rocketType;
+    private final FluidTank tank;
+    private final LazyOptional<IFluidHandler> fluidCap;
     private Vec3 launchPos = Vec3.ZERO;
     @Nullable private UUID pilotId;
     private boolean awaitingDestination;
@@ -61,6 +77,21 @@ public class RocketEntity extends Entity {
     public RocketEntity(EntityType<? extends RocketEntity> entityType, Level level, RocketType rocketType) {
         super(entityType, level);
         this.rocketType = rocketType;
+
+        this.tank = new FluidTank(rocketType.getFuelCapacity(), fluidStack -> fluidStack
+                .getFluid().is(UltraStellasTags.ROCKET_FUEL)) {
+            @Override
+            protected void onContentsChanged() {
+                RocketEntity.this.entityData.set(DATA_FUEL, getFluidAmount());
+            }
+
+            @Override
+            public @NotNull FluidStack drain(int maxDrain, FluidAction action) { return FluidStack.EMPTY; }
+            @Override
+            public @NotNull FluidStack drain(FluidStack resource, FluidAction action) { return FluidStack.EMPTY; }
+        };
+        this.fluidCap = LazyOptional.of(() -> tank);
+
         this.blocksBuilding = true;
     }
 
@@ -72,6 +103,7 @@ public class RocketEntity extends Entity {
     protected void defineSynchedData() {
         entityData.define(DATA_STATE, State.IDLE.ordinal());
         entityData.define(DATA_COUNTDOWN, 0);
+        entityData.define(DATA_FUEL, 0);
     }
 
     public State getState() {
@@ -94,6 +126,8 @@ public class RocketEntity extends Entity {
                 tag.getDouble("launch_z"));
         pilotId = tag.hasUUID("pilot") ? tag.getUUID("pilot") : null;
         awaitingDestination = tag.getBoolean("awaiting_destination");
+        tank.readFromNBT(tag.getCompound("fuel"));
+        entityData.set(DATA_FUEL, tank.getFluidAmount());
     }
 
     @Override
@@ -104,6 +138,7 @@ public class RocketEntity extends Entity {
         tag.putDouble("launch_z", launchPos.z);
         if (pilotId != null) tag.putUUID("pilot", pilotId);
         tag.putBoolean("awaiting_destination", awaitingDestination);
+        tag.put("fuel", tank.writeToNBT(new CompoundTag()));
     }
 
     @Override
@@ -134,8 +169,15 @@ public class RocketEntity extends Entity {
         noPhysics = false;
 
         if (!level().isClientSide && getFirstPassenger() instanceof ServerPlayer player && player.zza > 0.5f) {
-            startCountdown(player);
-            return;
+            if (isFueled()) {
+                startCountdown(player);
+                return;
+            }
+            if (tickCount % 20 == 0) {
+                player.displayClientMessage(Component.literal(
+                        "Not enough fuel: " + getFuel() + " / " + rocketType.getFuelCapacity() + "mb"),
+                        true);
+            }
         }
 
         if (!onGround() || getDeltaMovement().lengthSqr() > 1.0e-7) {
@@ -164,7 +206,10 @@ public class RocketEntity extends Entity {
         entityData.set(DATA_COUNTDOWN, left);
         if (left % 20 == 0 && left > 0)
             player.displayClientMessage(Component.literal("Launch in " + (left / 20)), true);
-        if (left <= 0) setState(State.ASCENDING);
+        if (left <= 0) {
+            consumeFuel(getRequiredFuel());
+            setState(State.ASCENDING);
+        }
     }
 
     private void tickAscending() {
@@ -307,7 +352,27 @@ public class RocketEntity extends Entity {
     }
 
     @Override
+    @SuppressWarnings("DataFlowIssue")
     public @NotNull InteractionResult interact(Player player, @NotNull InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.isEmpty() && FluidUtil.getFluidHandler(held).isPresent()) {
+            if (!level().isClientSide && getState() == State.IDLE) {
+                FluidActionResult result = FluidUtil.tryEmptyContainerAndStow(
+                        held, tank, new PlayerInvWrapper(player.getInventory()), Integer.MAX_VALUE, player, true
+                );
+
+                if (result.isSuccess()) {
+                    player.setItemInHand(hand, result.getResult());
+                }
+            }
+            if (level().isClientSide) {
+                FluidStack fluid = FluidUtil.getFluidContained(held).orElse(FluidStack.EMPTY);
+                if (fluid != FluidStack.EMPTY && !fluid.isEmpty())
+                    playSound(fluid.getFluid().getFluidType().getSound(SoundActions.BUCKET_EMPTY));
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+
         if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
         }
@@ -326,7 +391,9 @@ public class RocketEntity extends Entity {
             return true;
         }
         if (!player.getAbilities().instabuild) {
-            spawnAtLocation(new ItemStack(rocketType.item()));
+            ItemStack stack = new ItemStack(rocketType.item());
+            if (!tank.isEmpty()) stack.getOrCreateTag().put("fuel", saveFuel());
+            spawnAtLocation(stack);
         }
         discard();
         return true;
@@ -403,5 +470,49 @@ public class RocketEntity extends Entity {
             }
         }
         return super.getDismountLocationForPassenger(passenger);
+    }
+
+    public int getFuel() {
+        return entityData.get(DATA_FUEL);
+    }
+
+    public boolean isFueled() {
+        return getFuel() >= getRequiredFuel();
+    }
+
+    @Override
+    public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.FLUID_HANDLER) return fluidCap.cast();
+        return super.getCapability(cap, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        fluidCap.invalidate();
+    }
+
+    public int getRequiredFuel() {
+        return Math.floorDiv(rocketType.getFuelCapacity(), 2);
+    }
+
+    public CompoundTag saveFuel() {
+        return tank.getFluid().writeToNBT(new CompoundTag());
+    }
+
+    public void loadFuel(CompoundTag tag) {
+        FluidStack fuel = FluidStack.loadFluidStackFromNBT(tag);
+        if (fuel.getAmount() > rocketType.getFuelCapacity()) {
+            fuel.setAmount(rocketType.getFuelCapacity()); // if fuel capacity is reduced
+        }
+        tank.setFluid(fuel);
+        entityData.set(DATA_FUEL, tank.getFluidAmount());
+    }
+
+    private void consumeFuel(int amount) {
+        FluidStack left = tank.getFluid().copy();
+        left.shrink(amount);
+        tank.setFluid(left);
+        entityData.set(DATA_FUEL, tank.getFluidAmount());
     }
 }

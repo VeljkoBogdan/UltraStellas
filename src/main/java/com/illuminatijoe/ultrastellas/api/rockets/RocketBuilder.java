@@ -16,6 +16,7 @@ public final class RocketBuilder {
     final ResourceLocation id;
 
     int tier = 1;
+    int fuelCapacity = 4000;
     float width = 3.0f;
     float height = 8.0f;
     @Nullable ResourceLocation model;
@@ -40,6 +41,7 @@ public final class RocketBuilder {
 
     public RocketBuilder displayName(String displayName) { this.displayName = displayName; return this; }
     public RocketBuilder tier(int tier) { this.tier = tier; return this; }
+    public RocketBuilder fuelCapacity(int fuelCapacity) { this.fuelCapacity = fuelCapacity; return this; }
     public RocketBuilder width(float width) { this.width = width; return this; }
     public RocketBuilder height(float height) { this.height = height; return this; }
     public RocketBuilder model(ResourceLocation model) { this.model = model; return this; }

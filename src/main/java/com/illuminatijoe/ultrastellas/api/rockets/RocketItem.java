@@ -4,6 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -54,6 +55,11 @@ public class RocketItem extends Item {
         if (!level.noCollision(rocket)) {
             tell(player, "Not enough space for the rocket.");
             return InteractionResult.FAIL;
+        }
+
+        CompoundTag tag = context.getItemInHand().getTag();
+        if (tag != null && tag.contains("fuel")) {
+            rocket.loadFuel(tag.getCompound("fuel"));
         }
 
         level.addFreshEntity(rocket);
